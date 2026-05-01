@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Distritos — Gestión</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Variables ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f1117;
+      --surface:  #171b27;
+      --border:   #252a3a;
+      --accent:   #4f8ef7;
+      --accent2:  #7c5cfc;
+      --danger:   #f75f5f;
+      --success:  #34d399;
+      --text:     #e2e8f0;
+      --muted:    #6b7a99;
+      --radius:   10px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* ── Header ────────────────────────────────────────────── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .btn-new {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .65rem 1.4rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: .95rem;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity .2s, transform .15s;
+    }
+    .btn-new:hover { opacity: .88; transform: translateY(-1px); }
+
+    /* ── Search bar ─────────────────────────────────────────── */
+    .toolbar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 480px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: .9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    #searchInput {
+      width: 100%;
+      padding: .7rem 1rem .7rem 2.6rem;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      transition: border-color .2s;
+      outline: none;
+    }
+    #searchInput::placeholder { color: var(--muted); }
+    #searchInput:focus { border-color: var(--accent); }
+
+    .badge-total {
+      font-size: .85rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* ── Table ──────────────────────────────────────────────── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: linear-gradient(90deg, #1a2035, #1e2540);
+    }
+    thead th {
+      padding: .9rem 1.2rem;
+      text-align: left;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    tbody tr {
+      border-top: 1px solid var(--border);
+      transition: background .15s;
+    }
+    tbody tr:hover { background: rgba(79,142,247,.05); }
+
+    tbody td {
+      padding: .85rem 1.2rem;
+      font-size: .9rem;
+    }
+
+    .id-chip {
+      display: inline-block;
+      padding: .15rem .55rem;
+      background: rgba(79,142,247,.15);
+      color: var(--accent);
+      border-radius: 5px;
+      font-weight: 600;
+      font-size: .82rem;
+    }
+
+    .postal-chip {
+      display: inline-block;
+      padding: .15rem .55rem;
+      background: rgba(124,92,252,.15);
+      color: var(--accent2);
+      border-radius: 5px;
+      font-size: .82rem;
+      font-weight: 500;
+      letter-spacing: .04em;
+    }
+
+    /* Action buttons */
+    .actions { display: flex; gap: .5rem; }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      padding: .38rem .8rem;
+      border: none;
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity .2s, transform .12s;
+    }
+    .btn-icon:hover { opacity: .8; transform: translateY(-1px); }
+
+    .btn-edit   { background: rgba(79,142,247,.18); color: var(--accent); }
+    .btn-delete { background: rgba(247,95,95,.15);  color: var(--danger); }
+
+    /* ── Empty / Loading state ──────────────────────────────── */
+    #emptyState {
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+      font-size: .95rem;
+      display: none;
+    }
+    #loadingState {
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+    }
+
+    /* ── Pagination ─────────────────────────────────────────── */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      margin-top: 1.8rem;
+      flex-wrap: wrap;
+    }
+
+    .page-btn {
+      min-width: 2.2rem;
+      height: 2.2rem;
+      padding: 0 .6rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .88rem;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .page-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .page-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .page-btn:disabled { opacity: .35; cursor: default; }
+
+    /* ── Modal de edición ───────────────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.65);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 440px;
+      animation: slideIn .2s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(16px); opacity: 0; }
+      to   { transform: translateY(0);   opacity: 1; }
+    }
+
+    .modal h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      margin-bottom: 1.4rem;
+      color: var(--accent);
+    }
+
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: .4rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .form-group input {
+      width: 100%;
+      padding: .7rem .9rem;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .form-group input:focus { border-color: var(--accent); }
+
+    .modal-actions {
+      display: flex;
+      gap: .8rem;
+      justify-content: flex-end;
+      margin-top: 1.4rem;
+    }
+    .btn-cancel {
+      padding: .6rem 1.2rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+    .btn-cancel:hover { border-color: var(--muted); }
+
+    .btn-save {
+      padding: .6rem 1.4rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: var(--radius);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn-save:hover { opacity: .88; }
+
+    /* ── Toast ──────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      padding: .8rem 1.4rem;
+      border-radius: var(--radius);
+      font-size: .9rem;
+      font-weight: 500;
+      color: #fff;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all .3s;
+      z-index: 200;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.success { background: var(--success); color: #052e16; }
+    #toast.error   { background: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Gestión de Distritos</h1>
+    <a href="nuevo.html" class="btn-new">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      Nuevo Distrito
+    </a>
+  </header>
+
+  <!-- Buscador -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="searchInput" type="text" placeholder="Buscar por ID, nombre o código postal…" />
+    </div>
+    <span class="badge-total" id="badgeTotal"></span>
+  </div>
+
+  <!-- Tabla -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre del Distrito</th>
+          <th>Código Postal</th>
+          <th>Supervisión (Alcalde)</th>
+          <th>Población</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr><td colspan="4" id="loadingState">Cargando datos…</td></tr>
+      </tbody>
+    </table>
+    <div id="emptyState">No se encontraron registros.</div>
+  </div>
+
+  <!-- Paginación -->
+  <div class="pagination" id="pagination"></div>
+
+  <!-- Modal de edición -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <h2>Editar Distrito</h2>
+      <input type="hidden" id="editId" />
+      <div class="form-group">
+        <label>Nombre del Distrito</label>
+        <input type="text" id="editNom" placeholder="Ej: Miraflores" />
+      </div>
+      <div class="form-group">
+        <label>Código Postal</label>
+        <input type="text" id="editCod" placeholder="Ej: LIM01" />
+      </div>
+      <div class="form-group">
+        <label>Supervisión (Alcalde)</label>
+        <input type="text" id="editSup" placeholder="Ej: Juan Pérez López" />
+      </div>
+      <div class="form-group">
+        <label>Población</label>
+        <input type="number" id="editPob" placeholder="Ej: 85000" min="0" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="btnCancelModal">Cancelar</button>
+        <button class="btn-save"   id="btnSaveModal">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificación -->
+  <div id="toast"></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

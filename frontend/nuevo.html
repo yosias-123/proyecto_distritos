@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuevo Distrito</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0f1117;
+      --surface: #171b27;
+      --border:  #252a3a;
+      --accent:  #4f8ef7;
+      --accent2: #7c5cfc;
+      --danger:  #f75f5f;
+      --success: #34d399;
+      --text:    #e2e8f0;
+      --muted:   #6b7a99;
+      --radius:  10px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 460px;
+      animation: fadeUp .3s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: .9rem;
+      margin-bottom: 2rem;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      background: rgba(79,142,247,.1);
+      border: 1px solid rgba(79,142,247,.2);
+      border-radius: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      transition: background .2s;
+    }
+    .back-btn:hover { background: rgba(79,142,247,.2); }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .form-group {
+      margin-bottom: 1.3rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: .45rem;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+    .form-group input {
+      width: 100%;
+      padding: .75rem 1rem;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .97rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-group input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,142,247,.1);
+    }
+    .form-group input.error { border-color: var(--danger); }
+
+    .error-msg {
+      font-size: .8rem;
+      color: var(--danger);
+      margin-top: .35rem;
+      display: none;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: .85rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: var(--radius);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .2s, transform .15s;
+      margin-top: .5rem;
+      letter-spacing: .03em;
+    }
+    .btn-submit:hover:not(:disabled) { opacity: .88; transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* spinner dentro del botón */
+    .spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      padding: .8rem 1.4rem;
+      border-radius: var(--radius);
+      font-size: .9rem;
+      font-weight: 500;
+      color: #fff;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all .3s;
+      z-index: 200;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.success { background: var(--success); color: #052e16; }
+    #toast.error   { background: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="card-header">
+      <a href="index.html" class="back-btn" title="Volver">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path d="M19 12H5M12 5l-7 7 7 7"/>
+        </svg>
+      </a>
+      <h1>Nuevo Distrito</h1>
+    </div>
+
+    <div class="form-group">
+      <label for="nom_dis">Nombre del Distrito</label>
+      <input type="text" id="nom_dis" placeholder="Ej: Miraflores" autocomplete="off" />
+      <p class="error-msg" id="errNom">Ingresa el nombre del distrito.</p>
+    </div>
+
+    <div class="form-group">
+      <label for="cod_postal">Código Postal</label>
+      <input type="text" id="cod_postal" placeholder="Ej: LIM01" autocomplete="off" />
+      <p class="error-msg" id="errCod">Ingresa el código postal.</p>
+    </div>
+
+    <div class="form-group">
+      <label for="supervision">Supervisión (Alcalde)</label>
+      <input type="text" id="supervision" placeholder="Ej: Juan Pérez López" autocomplete="off" />
+      <p class="error-msg" id="errSup">Ingresa el nombre del alcalde.</p>
+    </div>
+
+    <div class="form-group">
+      <label for="poblacion">Población</label>
+      <input type="number" id="poblacion" placeholder="Ej: 85000" min="0" autocomplete="off" />
+      <p class="error-msg" id="errPob">Ingresa la población.</p>
+    </div>
+
+    <button class="btn-submit" id="btnSubmit">
+      <span id="btnText">Registrar Distrito</span>
+      <div class="spinner" id="spinner"></div>
+    </button>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module" src="src/nuevo.js"></script>
+</body>
+</html>
